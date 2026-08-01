@@ -3,10 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="賣房子要繳多少稅費？輸入成交價，一次算出房仲服務費、房地合一稅、土地增值稅，並比較三個價位的差別。中信房屋華城加盟店 林宏諭。">
+<meta name="theme-color" content="#1F4E79">
+<meta property="og:type" content="website">
+<meta property="og:title" content="售屋稅費試算表｜林宏諭 中信房屋華城加盟店">
+<meta property="og:description" content="輸入成交價，一次算出服務費、房地合一稅、土地增值稅，並比較往下讓與往上多賣的差別。">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
 <style>*{margin:0;padding:0}</style>
 </head>
 <body>
-<title>售屋淨利試算表</title>
+<title>售屋稅費試算表</title>
 
 <style>
   :root {
@@ -532,25 +539,7 @@
     padding-top: 2px;
   }
 
-  .pf {
-    font-family: var(--sans);
-    font-size: 14px;
-    color: var(--ink);
-    background: transparent;
-    border: none;
-    border-bottom: 1px dashed transparent;
-    border-radius: 0;
-    padding: 2px 0;
-    width: 100%;
-    min-width: 0;
-  }
-  .pf::placeholder { color: var(--faint); font-weight: 400; }
-  .pf:hover { border-bottom-color: var(--rule-hard); }
-  .pf:focus {
-    outline: none;
-    border-bottom-style: solid;
-    border-bottom-color: var(--blue);
-  }
+  .profile-main p { margin: 0; }
   .pf-mono { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13.5px; font-weight: 600; }
 
   .pf-name {
@@ -558,11 +547,11 @@
     font-weight: 800;
     letter-spacing: -.02em;
     line-height: 1.25;
-    margin-top: 3px;
+    margin-top: 3px !important;
   }
   .pf-role { font-size: 14.5px; font-weight: 700; color: var(--blue); }
   .pf-org  { font-size: 13.5px; color: var(--muted); }
-  .pf-lic  { font-size: 12px; color: var(--faint); font-family: var(--mono); margin-top: 4px; }
+  .pf-lic  { font-size: 12px; color: var(--faint); font-family: var(--mono); margin-top: 4px !important; }
 
   .pf-row { display: flex; align-items: baseline; gap: 12px; }
   .pf-lab {
@@ -573,16 +562,14 @@
     color: var(--faint);
     text-align: right;
   }
-
-  .pf-note {
-    flex: 1 1 100%;
-    margin: 0;
-    padding-top: 14px;
-    border-top: 1px dashed var(--rule);
-    font-size: 11.5px;
-    color: var(--faint);
-    line-height: 1.6;
+  .pf-val {
+    font-size: 14px;
+    color: var(--ink);
+    text-decoration: none;
+    word-break: break-word;
   }
+  a.pf-val:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  a.pf-val:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 2px; }
 
   .disclaimer {
     font-size: 11.5px;
@@ -597,6 +584,9 @@
     .wrap { padding: 20px 12px 48px; }
     .panel { padding: 15px 16px 17px; }
     .profile { padding: 17px 18px 19px; gap: 16px 24px; }
+    /* 手機上撥號／LINE／Email 要好按 */
+    .profile-contact { gap: 2px; }
+    a.pf-val { display: inline-block; padding: 7px 0; }
     .leverage { padding: 15px 16px 17px; gap: 14px; }
   }
 
@@ -633,8 +623,7 @@
     .leverage { break-inside: avoid; padding: 10px 14px; }
     .lev-big { font-size: 19px; }
     .profile { break-inside: avoid; border: 1px solid #ccc; border-left: 3px solid #1F4E79; padding: 12px 16px; gap: 8px 32px; }
-    .pf { border-bottom: none; }
-    .pf::placeholder { color: transparent; }
+    a.pf-val { color: #000; text-decoration: none; }
     .pf-name { font-size: 17px; }
     .pf-row { gap: 8px; }
     thead th.price, thead th.corner { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -647,7 +636,7 @@
   <header class="masthead">
     <div>
       <span class="eyebrow">Seller Net Proceeds · 房地合一稅 2.0</span>
-      <h1>售屋淨利試算表</h1>
+      <h1>售屋稅費試算表</h1>
       <p>把服務費、房地合一稅、土地增值稅一次算清楚，讓屋主看見「多賣一點，自己實拿多多少」。</p>
     </div>
     <div class="tools">
@@ -814,21 +803,30 @@
   <section class="profile" aria-label="承辦人資訊">
     <div class="profile-main">
       <span class="eyebrow">承辦經紀人</span>
-      <input class="pf pf-name" id="pfName" type="text" placeholder="姓名" aria-label="姓名" autocomplete="off">
-      <input class="pf pf-role" id="pfRole" type="text" placeholder="職稱" aria-label="職稱" autocomplete="off">
-      <input class="pf pf-org"  id="pfOrg"  type="text" placeholder="公司／經紀業名稱" aria-label="公司／經紀業名稱" autocomplete="off">
-      <input class="pf pf-lic"  id="pfLic"  type="text" placeholder="經紀人（營業員）證號" aria-label="證號" autocomplete="off">
+      <p class="pf-name">林宏諭</p>
+      <p class="pf-role">房仲顧問</p>
+      <p class="pf-org">中信房屋華城加盟店</p>
+      <p class="pf-lic">(112)登字第442405號</p>
     </div>
 
     <div class="profile-contact">
-      <div class="pf-row"><span class="pf-lab">手機</span><input class="pf pf-mono" id="pfTel"  type="tel"  placeholder="09xx-xxx-xxx" aria-label="手機" autocomplete="off"></div>
-      <div class="pf-row"><span class="pf-lab">LINE</span><input class="pf pf-mono" id="pfLine" type="text" placeholder="LINE ID" aria-label="LINE ID" autocomplete="off"></div>
-      <div class="pf-row"><span class="pf-lab">Email</span><input class="pf pf-mono" id="pfMail" type="text" placeholder="mail@example.com" aria-label="Email" autocomplete="off"></div>
-      <div class="pf-row"><span class="pf-lab">服務區域</span><input class="pf" id="pfArea" type="text" placeholder="例：台中西屯・北屯" aria-label="服務區域" autocomplete="off"></div>
-      <div class="pf-row"><span class="pf-lab">一句話</span><input class="pf" id="pfTag" type="text" placeholder="你的一句話定位（選填）" aria-label="標語" autocomplete="off"></div>
+      <div class="pf-row">
+        <span class="pf-lab">手機</span>
+        <a class="pf-val pf-mono" href="tel:+886958223337">0958-223-337</a>
+      </div>
+      <div class="pf-row">
+        <span class="pf-lab">LINE</span>
+        <a class="pf-val pf-mono" href="https://line.me/ti/p/~lin870415" target="_blank" rel="noopener noreferrer">lin870415</a>
+      </div>
+      <div class="pf-row">
+        <span class="pf-lab">Email</span>
+        <a class="pf-val pf-mono" href="mailto:lin870415@gmail.com">lin870415@gmail.com</a>
+      </div>
+      <div class="pf-row">
+        <span class="pf-lab">服務區域</span>
+        <span class="pf-val">雙北・新店區</span>
+      </div>
     </div>
-
-    <p class="pf-note no-print" id="pfNote">直接點欄位輸入，資料只存在這台裝置的瀏覽器，下次開啟自動帶入。</p>
   </section>
 
   <p class="disclaimer">
@@ -1181,37 +1179,6 @@
     el.addEventListener("change", markStale);
   });
 
-  /* ---- 承辦人資訊：存在本機，換案子不用重打 ---- */
-  var PF_KEY = "seller-net-calc.profile.v1";
-  var PF_IDS = ["pfName", "pfRole", "pfOrg", "pfLic", "pfTel", "pfLine", "pfMail", "pfArea", "pfTag"];
-
-  function loadProfile() {
-    var raw;
-    try { raw = window.localStorage.getItem(PF_KEY); } catch (e) { return false; }
-    if (!raw) { return true; }
-    try {
-      var d = JSON.parse(raw);
-      PF_IDS.forEach(function (id) {
-        if (d && typeof d[id] === "string") { $("#" + id).value = d[id]; }
-      });
-    } catch (e) { /* 資料壞掉就當作沒存過 */ }
-    return true;
-  }
-
-  function saveProfile() {
-    var d = {};
-    PF_IDS.forEach(function (id) { d[id] = $("#" + id).value; });
-    try { window.localStorage.setItem(PF_KEY, JSON.stringify(d)); } catch (e) {}
-  }
-
-  PF_IDS.forEach(function (id) {
-    $("#" + id).addEventListener("input", saveProfile);
-  });
-
-  if (!loadProfile()) {
-    $("#pfNote").textContent = "直接點欄位輸入。這個瀏覽器不允許儲存，關掉頁面後資料不會保留。";
-  }
-
   $("#btnRun").addEventListener("click", renderResults);
   $("#btnReset").addEventListener("click", clearAll);
   $("#btnPrint").addEventListener("click", function () {
@@ -1222,5 +1189,6 @@
   renderPanel();
 })();
 </script>
+
 </body>
 </html>
