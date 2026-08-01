@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>*{margin:0;padding:0}</style>
+</head>
+<body>
+<title>售屋淨利試算表</title>
+
+<style>
+  :root {
+    --ground:   #F2F5F8;
+    --surface:  #FFFFFF;
+    --panel:    #FAFBFC;
+    --ink:      #16202B;
+    --muted:    #5D6E7E;
+    --faint:    #8A9AA9;
+    --rule:     #D9E1E9;
+    --rule-hard:#B9C6D3;
+    --blue:     #1F4E79;
+    --blue-soft:#E7EEF5;
+    --seal:     #C0272D;
+    --seal-soft:#FBEDED;
+    --jade:     #12775C;
+    --jade-soft:#E4F1EC;
+    --amber:    #9A6207;
+    --amber-soft:#FBF1DE;
+
+    --c1: #6C93B5;
+    --c2: #5580A6;
+    --c3: #3E6D97;
+    --c4: #2A5B87;
+    --c5: #1A4870;
+    --corner: #14395C;
+
+    --sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Hiragino Sans TC", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, monospace;
+
+    --shadow: 0 1px 2px rgba(22,32,43,.05), 0 8px 24px -12px rgba(22,32,43,.18);
+    --radius: 10px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground:   #0D131A;
+      --surface:  #161F29;
+      --panel:    #131C25;
+      --ink:      #E7EDF3;
+      --muted:    #93A4B4;
+      --faint:    #6C7D8D;
+      --rule:     #26313D;
+      --rule-hard:#3A4855;
+      --blue:     #7FAED6;
+      --blue-soft:#1A2733;
+      --seal:     #F0797E;
+      --seal-soft:#2B1B1D;
+      --jade:     #57C4A0;
+      --jade-soft:#12241F;
+      --amber:    #E0AC5C;
+      --amber-soft:#2A2113;
+
+      --c1: #2F4E68;
+      --c2: #2A5578;
+      --c3: #245C88;
+      --c4: #1E6398;
+      --c5: #1A6BA8;
+      --corner: #16283A;
+
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px -14px rgba(0,0,0,.7);
+    }
+  }
+
+  :root[data-theme="light"] {
+    --ground:#F2F5F8; --surface:#FFFFFF; --panel:#FAFBFC; --ink:#16202B; --muted:#5D6E7E;
+    --faint:#8A9AA9; --rule:#D9E1E9; --rule-hard:#B9C6D3; --blue:#1F4E79; --blue-soft:#E7EEF5;
+    --seal:#C0272D; --seal-soft:#FBEDED; --jade:#12775C; --jade-soft:#E4F1EC;
+    --amber:#9A6207; --amber-soft:#FBF1DE;
+    --c1:#6C93B5; --c2:#5580A6; --c3:#3E6D97; --c4:#2A5B87; --c5:#1A4870; --corner:#14395C;
+    --shadow: 0 1px 2px rgba(22,32,43,.05), 0 8px 24px -12px rgba(22,32,43,.18);
+  }
+  :root[data-theme="dark"] {
+    --ground:#0D131A; --surface:#161F29; --panel:#131C25; --ink:#E7EDF3; --muted:#93A4B4;
+    --faint:#6C7D8D; --rule:#26313D; --rule-hard:#3A4855; --blue:#7FAED6; --blue-soft:#1A2733;
+    --seal:#F0797E; --seal-soft:#2B1B1D; --jade:#57C4A0; --jade-soft:#12241F;
+    --amber:#E0AC5C; --amber-soft:#2A2113;
+    --c1:#2F4E68; --c2:#2A5578; --c3:#245C88; --c4:#1E6398; --c5:#1A6BA8; --corner:#16283A;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px -14px rgba(0,0,0,.7);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 18px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  /* ---------- micro label ---------- */
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--faint);
+    font-weight: 600;
+  }
+
+  /* ---------- masthead ---------- */
+  .masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding-bottom: 18px;
+    border-bottom: 2px solid var(--blue);
+  }
+  .masthead h1 {
+    margin: 4px 0 0;
+    font-size: clamp(25px, 4.4vw, 34px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .masthead p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 46ch;
+  }
+  .tools { display: flex; gap: 8px; flex-shrink: 0; }
+
+  button.act {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--rule-hard);
+    border-radius: 7px;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .08s;
+  }
+  button.act:hover { background: var(--blue-soft); border-color: var(--blue); }
+  button.act:active { transform: translateY(1px); }
+  button.act:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  /* ---------- assumptions panel ---------- */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 18px 20px 20px;
+  }
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .panel-head h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(178px, 1fr));
+    gap: 14px 18px;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field > label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .01em;
+  }
+  .field .hint { font-size: 11px; color: var(--faint); line-height: 1.45; }
+
+  .inp {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--rule-hard);
+    border-radius: 6px;
+    padding: 7px 10px;
+    width: 100%;
+    min-width: 0;
+  }
+  select.inp { font-family: var(--sans); font-weight: 600; }
+  .inp:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+    cursor: pointer;
+    line-height: 1.45;
+  }
+  .check input { margin: 3px 0 0; accent-color: var(--blue); flex-shrink: 0; width: 15px; height: 15px; }
+  .check:hover { color: var(--ink); }
+
+  .switches {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+  }
+
+  /* ---------- 土增稅 子區塊 ---------- */
+  .subgroup {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--rule);
+  }
+  .sub-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+    margin-bottom: 13px;
+  }
+  .sub-head h3 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+  .sub-read {
+    margin: 0;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--blue);
+    background: var(--blue-soft);
+    border-radius: 5px;
+    padding: 3px 10px;
+    line-height: 1.6;
+  }
+  .sub-read.warn { color: var(--amber); background: var(--amber-soft); }
+  .sub-read .sep { opacity: .4; margin: 0 2px; }
+  .sub-read .save { color: var(--jade); }
+  .field[hidden] { display: none; }
+
+  /* ---------- 試算按鈕 ---------- */
+  .panel-foot {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+  }
+  button.run {
+    font-family: var(--sans);
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: #fff;
+    background: var(--corner);
+    border: 1px solid var(--corner);
+    border-radius: 7px;
+    padding: 11px 34px;
+    cursor: pointer;
+    transition: filter .15s, transform .08s;
+  }
+  button.run:hover { filter: brightness(1.18); }
+  button.run:active { transform: translateY(1px); }
+  button.run:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+  .stale {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--amber);
+    background: var(--amber-soft);
+    border-radius: 5px;
+    padding: 4px 11px;
+    line-height: 1.5;
+  }
+  .stale[hidden] { display: none; }
+
+  .err {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--seal);
+    background: var(--seal-soft);
+    border-radius: 5px;
+    padding: 4px 11px;
+    line-height: 1.5;
+  }
+  .err[hidden] { display: none; }
+  .inp.bad { border-color: var(--seal); box-shadow: 0 0 0 2px var(--seal-soft); }
+
+  /* ---------- 結果區 ---------- */
+  .results {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .results[hidden] { display: none; }
+
+  .placeholder {
+    border: 1px dashed var(--rule-hard);
+    border-radius: var(--radius);
+    padding: 44px 24px;
+    text-align: center;
+    color: var(--faint);
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+  .placeholder[hidden] { display: none; }
+  .placeholder b { color: var(--blue); font-weight: 700; }
+
+  /* ---------- 三欄表頭 ---------- */
+  .price-fig {
+    display: block;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 24px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -.03em;
+    line-height: 1.15;
+  }
+  .base-chip {
+    display: inline-block;
+    margin-left: 6px;
+    font-family: var(--sans);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: #fff;
+    background: rgba(255,255,255,.26);
+    border-radius: 3px;
+    padding: 1px 6px;
+    vertical-align: 1px;
+  }
+  thead th.is-base { box-shadow: inset 0 3px 0 0 rgba(255,255,255,.55); }
+
+  /* ---------- matrix ---------- */
+  .matrix-shell {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .scroller { overflow-x: auto; }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 560px;
+  }
+
+  th, td { padding: 0; text-align: right; }
+
+  /* row label column */
+  .rowhead {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--surface);
+    text-align: left;
+    padding: 11px 14px;
+    border-right: 1px solid var(--rule-hard);
+    border-bottom: 1px solid var(--rule);
+    min-width: 168px;
+    width: 210px;
+  }
+  .rowhead .step {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: var(--faint);
+    display: block;
+  }
+  .rowhead .nm { font-size: 13.5px; font-weight: 700; display: block; letter-spacing: -.005em; }
+  .rowhead .fx { font-size: 11px; color: var(--muted); display: block; line-height: 1.4; }
+
+  td.val {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+
+  /* price header */
+  thead th.price {
+    color: #fff;
+    padding: 12px 12px 14px;
+    vertical-align: bottom;
+    border-bottom: none;
+  }
+  thead th.p1 { background: var(--c1); }
+  thead th.p2 { background: var(--c2); }
+  thead th.p3 { background: var(--c3); }
+  thead th.p4 { background: var(--c4); }
+  thead th.p5 { background: var(--c5); }
+
+  thead th.corner {
+    background: var(--corner);
+    color: #fff;
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    text-align: left;
+    padding: 12px 14px 14px;
+    vertical-align: bottom;
+    border-right: 1px solid rgba(255,255,255,.22);
+  }
+  thead th.corner .eyebrow { color: rgba(255,255,255,.65); }
+  thead th.corner .cnm { display: block; font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+  .price-lab {
+    display: block;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.68);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .price-unit { font-size: 11px; color: rgba(255,255,255,.7); display: block; margin-top: 3px; }
+
+  /* deduction block tint */
+  tr.deduct td.val, tr.deduct .rowhead { background: color-mix(in srgb, var(--blue-soft) 55%, transparent); }
+  tr.subtotal td.val { font-weight: 700; }
+  tr.subtotal td.val, tr.subtotal .rowhead {
+    background: var(--blue-soft);
+    border-bottom: 1px solid var(--rule-hard);
+  }
+  tr.taxrow td.val { color: var(--amber); }
+  tr.note-tag .nm::after {
+    content: "非現金支出";
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--amber);
+    background: var(--amber-soft);
+    border-radius: 3px;
+    padding: 1px 5px;
+    vertical-align: 1.5px;
+  }
+
+  /* 稅費列以朱紅收尾，最後一列不留下框線 */
+  tr.taxrow:last-child td.val, tr.taxrow:last-child .rowhead {
+    border-top: 3px double var(--rule-hard);
+    padding-top: 13px;
+    padding-bottom: 13px;
+  }
+  tbody tr:last-child td.val, tbody tr:last-child .rowhead { border-bottom: none; }
+
+  .zero { color: var(--faint) !important; font-weight: 500 !important; }
+
+  /* ---------- leverage ---------- */
+  .leverage {
+    background: var(--jade-soft);
+    border: 1px solid color-mix(in srgb, var(--jade) 30%, transparent);
+    border-left: 4px solid var(--jade);
+    border-radius: var(--radius);
+    padding: 18px 22px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 40px;
+    align-items: flex-start;
+  }
+  .lev-item { min-width: 200px; flex: 1; }
+  .lev-item .eyebrow { color: color-mix(in srgb, var(--jade) 80%, var(--ink)); }
+  .lev-big {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(24px, 4vw, 31px);
+    font-weight: 800;
+    color: var(--jade);
+    letter-spacing: -.03em;
+    line-height: 1.2;
+    margin-top: 3px;
+    display: block;
+  }
+  .lev-big small { font-size: .45em; font-weight: 700; letter-spacing: 0; }
+  .lev-item p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+  /* ---------- 承辦人名片 ---------- */
+  .profile {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--corner);
+    border-radius: var(--radius);
+    padding: 22px 26px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px 56px;
+  }
+  .profile-main {
+    flex: 1 1 250px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .profile-contact {
+    flex: 1 1 290px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  .pf {
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--ink);
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed transparent;
+    border-radius: 0;
+    padding: 2px 0;
+    width: 100%;
+    min-width: 0;
+  }
+  .pf::placeholder { color: var(--faint); font-weight: 400; }
+  .pf:hover { border-bottom-color: var(--rule-hard); }
+  .pf:focus {
+    outline: none;
+    border-bottom-style: solid;
+    border-bottom-color: var(--blue);
+  }
+  .pf-mono { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13.5px; font-weight: 600; }
+
+  .pf-name {
+    font-size: clamp(22px, 3.4vw, 27px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.25;
+    margin-top: 3px;
+  }
+  .pf-role { font-size: 14.5px; font-weight: 700; color: var(--blue); }
+  .pf-org  { font-size: 13.5px; color: var(--muted); }
+  .pf-lic  { font-size: 12px; color: var(--faint); font-family: var(--mono); margin-top: 4px; }
+
+  .pf-row { display: flex; align-items: baseline; gap: 12px; }
+  .pf-lab {
+    flex: 0 0 58px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--faint);
+    text-align: right;
+  }
+
+  .pf-note {
+    flex: 1 1 100%;
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px dashed var(--rule);
+    font-size: 11.5px;
+    color: var(--faint);
+    line-height: 1.6;
+  }
+
+  .disclaimer {
+    font-size: 11.5px;
+    color: var(--faint);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .print-summary { display: none; }
+
+  @media (max-width: 620px) {
+    .wrap { padding: 20px 12px 48px; }
+    .panel { padding: 15px 16px 17px; }
+    .profile { padding: 17px 18px 19px; gap: 16px 24px; }
+    .leverage { padding: 15px 16px 17px; gap: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  /* ---------- print ---------- */
+  @media print {
+    :root {
+      --ground:#fff; --surface:#fff; --panel:#fff; --ink:#000; --muted:#333; --faint:#666;
+      --rule:#ccc; --rule-hard:#888; --blue-soft:#EEF3F8; --seal-soft:#FCF2F2; --jade-soft:#EEF6F3;
+      --shadow:none;
+    }
+    body { background: #fff; font-size: 11px; }
+    .wrap { max-width: none; padding: 0; gap: 12px; }
+    .tools, .no-print { display: none !important; }
+    .panel { display: none; }
+    .print-summary {
+      display: block;
+      font-size: 10.5px;
+      color: #333;
+      line-height: 1.7;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 8px 12px;
+    }
+    .print-summary b { color: #000; }
+    .matrix-shell { box-shadow: none; break-inside: avoid; }
+    table { min-width: 0; }
+    td.val { font-size: 11px; padding: 6px 8px; }
+    .rowhead { padding: 6px 8px; width: 180px; }
+    .price-fig { font-size: 16px; }
+    .leverage { break-inside: avoid; padding: 10px 14px; }
+    .lev-big { font-size: 19px; }
+    .profile { break-inside: avoid; border: 1px solid #ccc; border-left: 3px solid #1F4E79; padding: 12px 16px; gap: 8px 32px; }
+    .pf { border-bottom: none; }
+    .pf::placeholder { color: transparent; }
+    .pf-name { font-size: 17px; }
+    .pf-row { gap: 8px; }
+    thead th.price, thead th.corner { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tr.subtotal td.val, tr.deduct td.val, .leverage { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div>
+      <span class="eyebrow">Seller Net Proceeds · 房地合一稅 2.0</span>
+      <h1>售屋淨利試算表</h1>
+      <p>把服務費、房地合一稅、土地增值稅一次算清楚，讓屋主看見「多賣一點，自己實拿多多少」。</p>
+    </div>
+    <div class="tools">
+      <button class="act" id="btnReset" type="button">清空重填</button>
+      <button class="act" id="btnPrint" type="button">列印 / 存 PDF</button>
+    </div>
+  </header>
+
+  <!-- ============ 假設條件 ============ -->
+  <section class="panel no-print" aria-label="試算條件">
+    <div class="panel-head">
+      <span class="eyebrow">Inputs</span>
+      <h2>試算條件</h2>
+    </div>
+
+    <div class="fields">
+      <div class="field">
+        <label for="price">成交價（萬元）</label>
+        <input class="inp" type="number" id="price" placeholder="例：2250" step="10" inputmode="decimal">
+        <span class="hint">要試算的目標成交價，會放在比較表正中間</span>
+      </div>
+
+      <div class="field">
+        <label for="step">上下比較級距（萬元）</label>
+        <input class="inp" type="number" id="step" placeholder="例：50" step="10" inputmode="decimal">
+        <span class="hint">往下讓與往上多賣各一欄，共三個情境</span>
+      </div>
+
+      <div class="field">
+        <label for="cost">房地取得成本（萬元）</label>
+        <input class="inp" type="number" id="cost" placeholder="例：1515" step="1" inputmode="decimal">
+        <span class="hint">當初買進的成交價</span>
+      </div>
+
+      <div class="field">
+        <label for="acq">取得及移轉費用（萬元）</label>
+        <input class="inp" type="number" id="acq" placeholder="沒有單據就留空" step="1" inputmode="decimal">
+        <span class="hint">買進仲介費、契稅、代書費、印花稅、裝修改良費</span>
+      </div>
+
+      <div class="field">
+        <label for="feeRate">房仲服務費率（%）</label>
+        <input class="inp" type="number" id="feeRate" placeholder="例：4" step="0.1" inputmode="decimal">
+        <span class="hint">賣方服務費，依成交價計算</span>
+      </div>
+
+      <div class="field">
+        <label for="hold">持有期間 → 房地合一稅率</label>
+        <select class="inp" id="hold">
+          <option value="" selected>請選擇持有期間</option>
+          <option value="45">持有未滿 2 年 — 45%</option>
+          <option value="35">持有 2 年以上未滿 5 年 — 35%</option>
+          <option value="20">持有 5 年以上未滿 10 年 — 20%</option>
+          <option value="15">持有 10 年以上 — 15%</option>
+        </select>
+        <span class="hint">個人、境內、105/1/1 後取得</span>
+      </div>
+    </div>
+
+    <div class="switches">
+      <label class="check" for="useEst">
+        <input type="checkbox" id="useEst">
+        <span>沒有費用單據 → 依成交價 <b>3%</b> 推計（上限 30 萬）</span>
+      </label>
+      <label class="check" for="selfUse">
+        <input type="checkbox" id="selfUse">
+        <span>符合<b>自住滿 6 年優惠</b> → 免稅額 400 萬、稅率 10%</span>
+      </label>
+    </div>
+
+    <div class="subgroup">
+      <div class="sub-head">
+        <span class="eyebrow">Land Tax</span>
+        <h3>土地增值稅</h3>
+        <p class="sub-read" id="ltRead">—</p>
+      </div>
+
+      <div class="fields">
+        <div class="field">
+          <label for="landGain">土地漲價總數額（萬元）</label>
+          <input class="inp" type="number" id="landGain" placeholder="例：68" step="1" inputmode="decimal">
+          <span class="hint">同時是房地合一稅的法定減項，<b>不是</b>屋主付出去的現金</span>
+        </div>
+
+        <div class="field">
+          <label for="ltMode">課稅方式</label>
+          <select class="inp" id="ltMode">
+            <option value="" selected>請選擇課稅方式</option>
+            <option value="self">自用住宅用地 — 10%</option>
+            <option value="g20">一般用地 — 20%（漲價未達 1 倍）</option>
+            <option value="g30">一般用地 — 30%（漲價 1～2 倍）</option>
+            <option value="g40">一般用地 — 40%（漲價逾 2 倍）</option>
+            <option value="manual">自行輸入（依稅單）</option>
+          </select>
+          <span class="hint" id="ltModeHint"></span>
+        </div>
+
+        <div class="field" id="fLong">
+          <label for="ltLong">長期持有減徵</label>
+          <select class="inp" id="ltLong">
+            <option value="0">無（持有未滿 20 年）</option>
+            <option value="20">持有 20 年以上 — 減徵 20%</option>
+            <option value="30">持有 30 年以上 — 減徵 30%</option>
+            <option value="40">持有 40 年以上 — 減徵 40%</option>
+          </select>
+          <span class="hint">僅就<b>超過第一級</b>稅率部分減徵，第一級 20% 不減</span>
+        </div>
+
+        <div class="field" id="fManual">
+          <label for="ltManual">土地增值稅 實付（萬元）</label>
+          <input class="inp" type="number" id="ltManual" placeholder="依稅單金額" step="0.01" inputmode="decimal">
+          <span class="hint">直接填土地增值稅稅單上的金額</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-foot">
+      <button class="run" id="btnRun" type="button">試　算</button>
+      <span class="stale" id="stale" hidden>條件已變更，按「試算」更新下方比較表</span>
+      <span class="err" id="err" hidden role="alert"></span>
+    </div>
+  </section>
+
+  <section class="placeholder no-print" id="placeholder">
+    <p>填好上方條件後，按 <b>試算</b> 產生成交比較。</p>
+  </section>
+
+  <p class="print-summary" id="printSummary"></p>
+
+  <div class="results" id="results" hidden>
+
+  <!-- ============ 試算矩陣 ============ -->
+  <section class="matrix-shell" aria-label="售價試算矩陣">
+    <div class="scroller">
+      <table>
+        <thead id="head"></thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 議價槓桿 ============ -->
+  <section class="leverage" aria-label="議價槓桿">
+    <div class="lev-item">
+      <span class="eyebrow">每多賣 100 萬</span>
+      <span class="lev-big" id="levPer100">—</span>
+      <p id="levPer100Note">扣掉服務費與稅之後，屋主口袋實際多出來的錢。</p>
+    </div>
+    <div class="lev-item">
+      <span class="eyebrow" id="levSpanLab">最低價 → 最高價</span>
+      <span class="lev-big" id="levSpan">—</span>
+      <p id="levSpanNote">兩個情境之間，屋主入帳現金的實際差距。</p>
+    </div>
+    <div class="lev-item">
+      <span class="eyebrow">總稅費負擔（以目標成交價計）</span>
+      <span class="lev-big" id="levBurden">—</span>
+      <p id="levBurdenNote">服務費＋房地合一稅＋土地增值稅，佔成交價比重。</p>
+    </div>
+  </section>
+
+  </div><!-- /#results -->
+
+  <!-- ============ 承辦人資訊 ============ -->
+  <section class="profile" aria-label="承辦人資訊">
+    <div class="profile-main">
+      <span class="eyebrow">承辦經紀人</span>
+      <input class="pf pf-name" id="pfName" type="text" placeholder="姓名" aria-label="姓名" autocomplete="off">
+      <input class="pf pf-role" id="pfRole" type="text" placeholder="職稱" aria-label="職稱" autocomplete="off">
+      <input class="pf pf-org"  id="pfOrg"  type="text" placeholder="公司／經紀業名稱" aria-label="公司／經紀業名稱" autocomplete="off">
+      <input class="pf pf-lic"  id="pfLic"  type="text" placeholder="經紀人（營業員）證號" aria-label="證號" autocomplete="off">
+    </div>
+
+    <div class="profile-contact">
+      <div class="pf-row"><span class="pf-lab">手機</span><input class="pf pf-mono" id="pfTel"  type="tel"  placeholder="09xx-xxx-xxx" aria-label="手機" autocomplete="off"></div>
+      <div class="pf-row"><span class="pf-lab">LINE</span><input class="pf pf-mono" id="pfLine" type="text" placeholder="LINE ID" aria-label="LINE ID" autocomplete="off"></div>
+      <div class="pf-row"><span class="pf-lab">Email</span><input class="pf pf-mono" id="pfMail" type="text" placeholder="mail@example.com" aria-label="Email" autocomplete="off"></div>
+      <div class="pf-row"><span class="pf-lab">服務區域</span><input class="pf" id="pfArea" type="text" placeholder="例：台中西屯・北屯" aria-label="服務區域" autocomplete="off"></div>
+      <div class="pf-row"><span class="pf-lab">一句話</span><input class="pf" id="pfTag" type="text" placeholder="你的一句話定位（選填）" aria-label="標語" autocomplete="off"></div>
+    </div>
+
+    <p class="pf-note no-print" id="pfNote">直接點欄位輸入，資料只存在這台裝置的瀏覽器，下次開啟自動帶入。</p>
+  </section>
+
+  <p class="disclaimer">
+    本試算僅供參考，非稅務意見。適用對象為<b>個人、中華民國境內居住者</b>，且房地為 105/1/1 之後取得（房地合一稅 2.0）；法人、非居住者、繼承或受贈取得另有規定。<b>房地合一稅率取決於持有期間</b>，自住優惠（免稅額 400 萬、稅率 10%）與<b>自用住宅用地土增稅率 10%</b> 均另有設籍、持有期間、面積上限、無出租營業等要件，須先確認資格，表上優惠金額為<b>爭取到才算數</b>。本表未計入重購退稅、非自願因素、合建分屋等特殊減免，亦未扣除房貸清償。實際稅負應依《所得稅法》、《土地稅法》及財政部相關函釋，以國稅局核定結果為準；簽約前請洽稅務專業人士或所轄稽徵機關確認。
+  </p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (s) { return document.querySelector(s); };
+
+  var headEl = $("#head");
+  var bodyEl = $("#body");
+  var computed = false;   // 是否已按過「試算」
+
+  function num(el, fallback) {
+    var v = parseFloat(el.value);
+    return isFinite(v) ? v : (fallback || 0);
+  }
+
+  function blank(sel) { return $(sel).value.trim() === ""; }
+
+  function fmt(n, d) {
+    if (d === undefined) { d = 2; }
+    return n.toLocaleString("zh-TW", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  /* ---- 土地增值稅（概估版）----
+     一般用地本來是累進，級距要靠「漲價總數額 ÷ 原地價總額」判定。
+     這裡改成直接讓使用者挑級距稅率，省掉原地價那一欄——代價是
+     第 2、3 級沒有扣累進差額，算出來是「上限」，實際稅單會略低。
+     長期持有減徵只作用在超過第一級的部分，純稅率運算，不需要原地價。   */
+  var LT_TIER = { g20: 20, g30: 30, g40: 40 };
+
+  function ltCalc(s) {
+    var A = Math.max(0, s.landGain);
+
+    if (!s.ltMode) {
+      return { tax: 0, label: "尚未選擇課稅方式", pending: true };
+    }
+    if (s.ltMode === "manual") {
+      return { tax: s.ltManual, label: "自行輸入（依稅單）" };
+    }
+    if (s.ltMode === "self") {
+      return { tax: A * 0.10, label: "自用住宅用地 10%", rate: 10 };
+    }
+
+    var r = LT_TIER[s.ltMode] || 20;
+    var k = 1 - (s.ltLong / 100);        // 減徵後保留比例
+    var eff = 20 + (r - 20) * k;         // 第一級 20% 不減徵
+
+    var lab = "一般用地 " + r + "%";
+    if (r > 20) {
+      lab += "（概估）";
+      if (s.ltLong > 0) { lab += " · 減徵 " + s.ltLong + "%"; }
+    }
+    return { tax: A * eff / 100, label: lab, rate: eff, approx: r > 20 };
+  }
+
+  function readState() {
+    var s = {
+      cost:     num($("#cost")),
+      acqInput: num($("#acq")),
+      landGain: num($("#landGain")),
+      feeRate:  num($("#feeRate")),
+      holdRate: parseFloat($("#hold").value),
+      useEst:   $("#useEst").checked,
+      selfUse:  $("#selfUse").checked,
+      ltMode:   $("#ltMode").value,
+      ltLong:   parseFloat($("#ltLong").value) || 0,
+      ltManual: num($("#ltManual")),
+      base:     num($("#price")),
+      step:     Math.max(0, num($("#step")))
+    };
+    // 基準價居中，上下各一欄
+    s.prices = [
+      Math.max(0, s.base - s.step),
+      Math.max(0, s.base),
+      Math.max(0, s.base + s.step)
+    ];
+    s.taxRate = s.selfUse ? 10 : s.holdRate;
+    s.lt = ltCalc(s);
+    s.landTax = s.lt.tax;
+    return s;
+  }
+
+  // 單一情境的完整試算
+  function compute(price, s) {
+    var fee   = price * s.feeRate / 100;
+    var acq   = s.useEst ? Math.min(price * 0.03, 30) : s.acqInput;
+    var ded   = s.cost + acq + fee + s.landGain;
+    var gain  = Math.max(0, price - ded);                       // 課稅所得
+    var base  = s.selfUse ? Math.max(0, gain - 400) : gain;     // 稅基
+    var tax   = base * s.taxRate / 100;                         // 房地合一稅
+    var cash  = price - fee - s.landTax - tax;                  // 賣屋入帳現金
+    return { price: price, fee: fee, acq: acq, ded: ded, gain: gain, base: base, tax: tax, cash: cash };
+  }
+
+  var ROWS = [
+    { step: "01", nm: "房仲服務費",        fx: "成交價 × 服務費率",                  k: "fee",  cls: "deduct" },
+    { step: "02", nm: "取得及移轉費用",     fx: "仲介費、契稅、代書費、裝修改良",       k: "acq",  cls: "deduct" },
+    { step: "03", nm: "土地漲價總數額",     fx: "房地合一稅法定減項",                 k: "gain_land", cls: "deduct note-tag" },
+    { step: "04", nm: "可扣除成本合計",     fx: "取得成本 ＋ 01 ＋ 02 ＋ 03",         k: "ded",  cls: "subtotal" },
+    { step: "05", nm: "課稅所得",          fx: "成交價 − 可扣除成本合計",             k: "gain", cls: "" },
+    { step: "06", nm: "房地合一稅",        fx: "",                                  k: "tax",  cls: "taxrow" },
+    { step: "07", nm: "土地增值稅",        fx: "實際繳納金額（現金支出）",             k: "landTax", cls: "taxrow" }
+  ];
+
+  var COL_TINT = ["p1", "p3", "p5"];   // 由淺到深，仍對應價位高低
+
+  function renderHead(s) {
+    var stepTxt = fmt(s.step, 0);
+    var labs = [
+      "往下讓 " + stepTxt + " 萬",
+      "目標成交價",
+      "往上多賣 " + stepTxt + " 萬"
+    ];
+
+    var h = '<tr><th class="corner" scope="col">' +
+            '<span class="eyebrow">Scenario</span>' +
+            '<span class="cnm">成交價情境</span></th>';
+
+    s.prices.forEach(function (p, i) {
+      var isBase = (i === 1);
+      h += '<th class="price ' + COL_TINT[i] + (isBase ? " is-base" : "") + '" scope="col">' +
+           '<span class="price-lab">' + labs[i] +
+           (isBase ? '<span class="base-chip">基準</span>' : '') + '</span>' +
+           '<span class="price-fig">' + fmt(p, 0) + '</span>' +
+           '<span class="price-unit">萬元</span></th>';
+    });
+
+    headEl.innerHTML = h + '</tr>';
+  }
+
+  /* ---- 必填檢查 ----
+     欄位全空白時若直接算，會產出一整排 0 與負數，看起來像結果其實是垃圾。
+     所以按「試算」前先擋下來，指出缺哪一欄。                              */
+  var REQUIRED = [
+    { sel: "#price",   name: "成交價",       pos: true  },
+    { sel: "#step",    name: "上下比較級距", pos: true  },
+    { sel: "#cost",    name: "房地取得成本", pos: false },
+    { sel: "#feeRate", name: "房仲服務費率", pos: false },
+    { sel: "#hold",    name: "持有期間"                 },
+    { sel: "#ltMode",  name: "土增稅課稅方式"           }
+  ];
+
+  function clearErr() {
+    $("#err").hidden = true;
+    document.querySelectorAll(".inp.bad").forEach(function (el) { el.classList.remove("bad"); });
+  }
+
+  function validate() {
+    clearErr();
+    var missing = [];
+    var first = null;
+
+    REQUIRED.forEach(function (f) {
+      var el = $(f.sel);
+      var bad = blank(f.sel) || (f.pos && num(el) <= 0);
+      if (bad) { missing.push(f.name); if (!first) { first = el; } el.classList.add("bad"); }
+    });
+
+    // 自行輸入模式要有稅額
+    if ($("#ltMode").value === "manual" && blank("#ltManual")) {
+      missing.push("土地增值稅實付金額");
+      if (!first) { first = $("#ltManual"); }
+      $("#ltManual").classList.add("bad");
+    }
+
+    if (!missing.length) { return true; }
+
+    $("#err").textContent = "還沒填：" + missing.join("、");
+    $("#err").hidden = false;
+    if (first) { first.focus(); }
+    return false;
+  }
+
+  function renderResults() {
+    if (!validate()) { return; }
+    var s = readState();
+    var res = s.prices.map(function (p) { return compute(p, s); });
+
+    renderHead(s);
+
+    var html = "";
+
+    ROWS.forEach(function (row) {
+      var fx = row.fx;
+      if (row.k === "tax") {
+        fx = s.selfUse
+          ? "（課稅所得 − 400 萬免稅額）× 10%"
+          : "課稅所得 × " + s.taxRate + "%";
+      } else if (row.k === "landTax") {
+        fx = s.lt.label + " · 現金支出";
+      }
+      html += '<tr class="' + row.cls + '">';
+      html += '<th class="rowhead" scope="row"><span class="step">' + row.step + '</span>' +
+              '<span class="nm">' + row.nm + '</span>' +
+              (fx ? '<span class="fx">' + fx + '</span>' : '') + '</th>';
+
+      res.forEach(function (r) {
+        var v;
+        if (row.k === "gain_land") { v = s.landGain; }
+        else if (row.k === "landTax") { v = s.landTax; }
+        else { v = r[row.k]; }
+        var zero = (v === 0) ? " zero" : "";
+        html += '<td class="val' + zero + '">' + fmt(v) + '</td>';
+      });
+      html += '</tr>';
+    });
+
+    bodyEl.innerHTML = html;
+
+    renderLeverage(s, res);
+    renderPrintSummary(s);
+
+    computed = true;
+    $("#results").hidden = false;
+    $("#placeholder").hidden = true;
+    $("#stale").hidden = true;
+  }
+
+  /* 面板內的即時回饋（土增稅讀數、欄位顯隱），不受「試算」按鈕控制 */
+  function renderPanel() {
+    renderLandTax(readState());
+  }
+
+  function markStale() {
+    clearErr();
+    renderPanel();
+    if (computed) { $("#stale").hidden = false; }
+  }
+
+  var LT_HINTS = {
+    self:   "一生一次／一生一屋，須設籍且無出租營業；都市土地 3 公畝、非都市 7 公畝為限。",
+    g20:    "最常見的情形。漲價未達原地價 1 倍時適用。",
+    g30:    "未扣累進差額，算出來偏高，是概估上限。",
+    g40:    "未扣累進差額，算出來偏高，是概估上限。老屋漲多倍才會到這級。",
+    manual: "已拿到稅單或代書試算就直接填，最準。"
+  };
+
+  function renderLandTax(s) {
+    var isGeneral = (s.ltMode.charAt(0) === "g");
+
+    // 條件欄位顯隱
+    $("#fLong").hidden   = !isGeneral;
+    $("#fManual").hidden = (s.ltMode !== "manual");
+    $("#ltModeHint").textContent = LT_HINTS[s.ltMode] || "自用與一般用地稅率差很多，務必先確認資格。";
+
+    var el = $("#ltRead");
+
+    if (s.lt.pending) {
+      el.classList.add("warn");
+      el.textContent = "請選擇課稅方式";
+      return;
+    }
+
+    var bits = [];
+    bits.push("稅額 " + fmt(s.lt.tax) + " 萬");
+    if (s.lt.rate !== undefined && s.landGain > 0) {
+      bits.push("稅率 " + fmt(s.lt.rate, 1) + "%");
+    }
+    if (s.lt.approx) { bits.push("概估上限，實際稅單會略低"); }
+
+    var out = bits.join('<span class="sep">·</span>');
+
+    // 自用 vs 一般 對照：只在「非自用」模式下提示可省多少
+    if (s.ltMode !== "self" && s.landGain > 0) {
+      var selfTax = s.landGain * 0.10;
+      var diff = s.lt.tax - selfTax;
+      if (diff > 0.005) {
+        out += '<span class="sep">·</span><span class="save">改用自用住宅 10% 可省 ' + fmt(diff) + ' 萬</span>';
+      }
+    }
+
+    el.classList.toggle("warn", !!s.lt.warn);
+    if (s.lt.warn) { out = s.lt.warn + '<span class="sep">·</span>' + out; }
+    el.innerHTML = out;
+  }
+
+  function renderLeverage(s, res) {
+    var base = res[1];   // 中間那欄＝使用者輸入的成交價
+    var plus = compute(base.price + 100, s);
+    var per100 = plus.cash - base.cash;
+
+    $("#levPer100").innerHTML = "＋" + fmt(per100) + " <small>萬</small>";
+    $("#levPer100Note").textContent =
+      "售價每往上 100 萬，扣完服務費與稅，屋主實際入帳多 " + fmt(per100) + " 萬（留存 " + fmt(per100, 1) + "%）。";
+
+    var stepGain = res[2].cash - res[1].cash;
+    var stepLoss = res[1].cash - res[0].cash;
+
+    $("#levSpanLab").textContent = "讓 " + fmt(s.step, 0) + " 萬 vs 多賣 " + fmt(s.step, 0) + " 萬";
+    $("#levSpan").innerHTML = "±" + fmt((stepGain + stepLoss) / 2) + " <small>萬</small>";
+    $("#levSpanNote").textContent =
+      "往上多賣 " + fmt(s.step, 0) + " 萬，屋主多入帳 " + fmt(stepGain) +
+      " 萬；往下讓 " + fmt(s.step, 0) + " 萬，屋主少入帳 " + fmt(stepLoss) + " 萬。";
+
+    var burden = base.fee + base.tax + s.landTax;
+    var pct = base.price > 0 ? burden / base.price * 100 : 0;
+    $("#levBurden").innerHTML = fmt(pct, 1) + " <small>%</small>";
+    $("#levBurdenNote").textContent =
+      "以 " + fmt(base.price, 0) + " 萬成交計，服務費 " + fmt(base.fee) +
+      " 萬＋房地合一稅 " + fmt(base.tax) + " 萬＋土增稅 " + fmt(s.landTax) +
+      " 萬 ＝ " + fmt(burden) + " 萬。";
+  }
+
+  function renderPrintSummary(s) {
+    var holdTxt = $("#hold").options[$("#hold").selectedIndex].text;
+    var parts = [
+      "取得成本 <b>" + fmt(s.cost, 0) + "</b> 萬",
+      "取得及移轉費用 <b>" + (s.useEst ? "依成交價 3% 推計（上限 30 萬）" : fmt(s.acqInput, 0) + " 萬") + "</b>",
+      "土地漲價總數額 <b>" + fmt(s.landGain, 0) + "</b> 萬（法定減項，非現金支出）",
+      "土地增值稅 <b>" + s.lt.label + "</b> ＝ <b>" + fmt(s.lt.tax) + "</b> 萬",
+      "服務費率 <b>" + fmt(s.feeRate, 1) + "%</b>",
+      s.selfUse ? "自住滿 6 年優惠：<b>免稅額 400 萬、稅率 10%</b>" : "<b>" + holdTxt + "</b>"
+    ];
+    $("#printSummary").innerHTML = "試算前提 — " + parts.join("　·　");
+  }
+
+  /* 清空所有試算條件，回到全空白狀態（承辦人名片不動） */
+  function clearAll() {
+    ["#price", "#step", "#cost", "#acq", "#feeRate", "#landGain", "#ltManual"]
+      .forEach(function (sel) { $(sel).value = ""; });
+    $("#hold").value = "";
+    $("#ltMode").value = "";
+    $("#ltLong").value = "0";
+    $("#useEst").checked = false;
+    $("#selfUse").checked = false;
+
+    computed = false;
+    $("#results").hidden = true;
+    $("#placeholder").hidden = false;
+    $("#stale").hidden = true;
+    clearErr();
+    renderPanel();
+    $("#price").focus();
+  }
+
+  // ---- wiring ----
+  var watched = [
+    "#price", "#step", "#cost", "#acq", "#landGain", "#feeRate", "#hold",
+    "#useEst", "#selfUse", "#ltMode", "#ltLong", "#ltManual"
+  ];
+  watched.forEach(function (sel) {
+    var el = $(sel);
+    el.addEventListener("input", markStale);
+    el.addEventListener("change", markStale);
+  });
+
+  /* ---- 承辦人資訊：存在本機，換案子不用重打 ---- */
+  var PF_KEY = "seller-net-calc.profile.v1";
+  var PF_IDS = ["pfName", "pfRole", "pfOrg", "pfLic", "pfTel", "pfLine", "pfMail", "pfArea", "pfTag"];
+
+  function loadProfile() {
+    var raw;
+    try { raw = window.localStorage.getItem(PF_KEY); } catch (e) { return false; }
+    if (!raw) { return true; }
+    try {
+      var d = JSON.parse(raw);
+      PF_IDS.forEach(function (id) {
+        if (d && typeof d[id] === "string") { $("#" + id).value = d[id]; }
+      });
+    } catch (e) { /* 資料壞掉就當作沒存過 */ }
+    return true;
+  }
+
+  function saveProfile() {
+    var d = {};
+    PF_IDS.forEach(function (id) { d[id] = $("#" + id).value; });
+    try { window.localStorage.setItem(PF_KEY, JSON.stringify(d)); } catch (e) {}
+  }
+
+  PF_IDS.forEach(function (id) {
+    $("#" + id).addEventListener("input", saveProfile);
+  });
+
+  if (!loadProfile()) {
+    $("#pfNote").textContent = "直接點欄位輸入。這個瀏覽器不允許儲存，關掉頁面後資料不會保留。";
+  }
+
+  $("#btnRun").addEventListener("click", renderResults);
+  $("#btnReset").addEventListener("click", clearAll);
+  $("#btnPrint").addEventListener("click", function () {
+    if (!computed) { renderResults(); }   // 沒試算過先跑一次，跑不成就不印
+    if (computed) { window.print(); }
+  });
+
+  renderPanel();
+})();
+</script>
+</body>
+</html>
